@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur d'IMC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #resultat {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #resultat.show {
+            display: block;
+        }
+
+        .imc-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .categorie {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .description {
+            margin-top: 15px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        /* Couleurs selon les catégories */
+        .denutrition {
+            background-color: #ffebee;
+            border-left: 5px solid #c62828;
+        }
+
+        .denutrition .imc-value,
+        .denutrition .categorie {
+            color: #c62828;
+        }
+
+        .maigreur {
+            background-color: #fff3e0;
+            border-left: 5px solid #ef6c00;
+        }
+
+        .maigreur .imc-value,
+        .maigreur .categorie {
+            color: #ef6c00;
+        }
+
+        .normal {
+            background-color: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .normal .imc-value,
+        .normal .categorie {
+            color: #2e7d32;
+        }
+
+        .surpoids {
+            background-color: #fff9c4;
+            border-left: 5px solid #f9a825;
+        }
+
+        .surpoids .imc-value,
+        .surpoids .categorie {
+            color: #f9a825;
+        }
+
+        .obesite {
+            background-color: #fbe9e7;
+            border-left: 5px solid #d84315;
+        }
+
+        .obesite .imc-value,
+        .obesite .categorie {
+            color: #d84315;
+        }
+
+        .obesite-severe {
+            background-color: #f3e5f5;
+            border-left: 5px solid #6a1b9a;
+        }
+
+        .obesite-severe .imc-value,
+        .obesite-severe .categorie {
+            color: #6a1b9a;
+        }
+
+        .obesite-morbide {
+            background-color: #fce4ec;
+            border-left: 5px solid #880e4f;
+        }
+
+        .obesite-morbide .imc-value,
+        .obesite-morbide .categorie {
+            color: #880e4f;
+        }
+
+        .error {
+            background-color: #ffebee;
+            border-left: 5px solid #c62828;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Calculateur d'IMC</h1>
+        
+        <form id="imcForm">
+            <div class="form-group">
+                <label for="taille">Taille (en mètres) :</label>
+                <input type="number" id="taille" step="0.01" min="0.5" max="2.5" placeholder="Ex: 1.75" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="poids">Poids (en kg) :</label>
+                <input type="number" id="poids" step="0.1" min="20" max="300" placeholder="Ex: 70" required>
+            </div>
+            
+            <button type="submit">Calculer mon IMC</button>
+        </form>
+        
+        <div id="resultat"></div>
+    </div>
+
+    <script>
+        // Récupération des éléments du DOM
+        const form = document.getElementById('imcForm');
+        const resultatDiv = document.getElementById('resultat');
+
+        // Événement de soumission du formulaire
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Empêche le rechargement de la page
+            
+            // Récupération des valeurs
+            const taille = parseFloat(document.getElementById('taille').value);
+            const poids = parseFloat(document.getElementById('poids').value);
+            
+            // Validation des données
+            if (taille <= 0 || poids <= 0) {
+                afficherErreur("Veuillez entrer des valeurs valides.");
+                return;
+            }
+            
+            // Calcul de l'IMC
+            const imc = poids / (taille * taille);
+            
+            // Détermination de la catégorie
+            let categorie = "";
+            let classe = "";
+            let description = "";
+            
+            if (imc < 16.5) {
+                categorie = "Dénutrition";
+                classe = "denutrition";
+                description = "Consultez un médecin rapidement.";
+            } else if (imc < 18.5) {
+                categorie = "Maigreur";
+                classe = "maigreur";
+                description = "Vous êtes en insuffisance pondérale.";
+            } else if (imc < 25) {
+                categorie = "Corpulence normale";
+                classe = "normal";
+                description = "Votre poids est idéal ! Continuez ainsi.";
+            } else if (imc < 30) {
+                categorie = "Surpoids";
+                classe = "surpoids";
+                description = "Attention à votre alimentation et activité physique.";
+            } else if (imc < 35) {
+                categorie = "Obésité modérée";
+                classe = "obesite";
+                description = "Consultez un professionnel de santé.";
+            } else if (imc < 40) {
+                categorie = "Obésité sévère";
+                classe = "obesite-severe";
+                description = "Un suivi médical est recommandé.";
+            } else {
+                categorie = "Obésité morbide";
+                classe = "obesite-morbide";
+                description = "Un suivi médical urgent est nécessaire.";
+            }
+            
+            // Affichage du résultat
+            afficherResultat(imc, categorie, classe, description);
+        });
+
+        function afficherResultat(imc, categorie, classe, description) {
+            resultatDiv.className = classe + ' show';
+            resultatDiv.innerHTML = `
+                <div class="imc-value">${imc.toFixed(1)}</div>
+                <div class="categorie">${categorie}</div>
+                <div class="description">${description}</div>
+            `;
+        }
+
+        function afficherErreur(message) {
+            resultatDiv.className = 'error show';
+            resultatDiv.innerHTML = `<p>${message}</p>`;
+        }
+    </script>
+</body>
+</html>
